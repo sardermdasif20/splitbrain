@@ -2,6 +2,8 @@
 
 A distributed database built from scratch, and a control room for trying to destroy it.
 
+**[Try the live demo](https://sardermdasif20.github.io/splitbrain/)**. It runs the same consensus code in your browser, on a simulated network. Run it locally to use five real processes.
+
 Five real processes keep one copy of the data using the Raft consensus algorithm. You kill them, cut the network between them, or let a chaos monkey loose. An independent checker watches every answer the clients receive and raises the alarm if the database ever lies.
 
 ![The control room: five worlds around a black hole, live packets, and the attack panel](docs/control-room.jpg)
