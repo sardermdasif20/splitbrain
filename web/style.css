@@ -281,8 +281,8 @@ ol, ul { list-style: none; margin: 0; padding: 0 }
   .deck #stage { height: 100svh; margin: 0 }
   #deck { position: absolute; height: 100svh }
   #deck::before { background: linear-gradient(0deg, rgb(2 4 9 / .85), rgb(2 4 9 / .6) 42%, transparent 60%) }
-  .page { left: 18px; right: 18px; width: auto; top: 46%; bottom: 128px; justify-content: start; gap: 14px }
-  .leaving { justify-content: start; gap: 14px }
+  .page { left: 18px; right: 18px; width: auto; top: 0; bottom: 122px; justify-content: end; gap: 14px }
+  .leaving { justify-content: end; gap: 14px }
   .page .live { font-size: 16px }
   .page h2 { font-size: 29px }
   .bar { flex-direction: column; align-items: stretch; gap: 6px; bottom: 14px; left: 12px; right: 12px }
@@ -303,3 +303,8 @@ ol, ul { list-style: none; margin: 0; padding: 0 }
 }
 /* keeps the title readable when a bright tear runs behind it */
 header::before { content: ''; position: absolute; inset: -60px -90px -50px -60px; z-index: -1; background: radial-gradient(closest-side, rgb(2 4 9 / .72), transparent) }
+/* short and narrow: names only, so labels do not cover each other */
+@media (max-width: 860px) and (max-height: 760px) {
+  .deck .node { min-height: 0; padding: 1px 8px 2px }
+  .deck .node > span { display: none }
+}

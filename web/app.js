@@ -719,7 +719,8 @@ const deck = new Deck($('deck'), {
 });
 const deckSpace = () => (wide.matches
   ? { left: innerWidth * 0.46, right: 0, top: 34, bottom: 84 }
-  : { left: 0, right: 0, top: 36, bottom: stage.clientHeight * 0.52 });
+  // Narrow: the words sit at the bottom and the scene gets whatever is above them.
+  : { left: 0, right: 0, top: 40, bottom: stage.clientHeight - ($('deck').querySelector('.page').firstElementChild?.offsetTop ?? stage.clientHeight / 2) + 44 });
 $('present').addEventListener('click', () => deck.enter());
 $('learn').addEventListener('click', () => school.enter());
 
