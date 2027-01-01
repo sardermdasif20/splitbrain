@@ -6,6 +6,7 @@ const show = (v) => (v === null ? 'nothing' : String(v));
 export function describe(op, result) {
   if (op.op === 'get') return `get ${op.key} → ${show(result)}`;
   if (op.op === 'cas') return `cas ${op.key}: ${show(op.expect)} → ${op.value} (${result ? 'swapped' : 'refused'})`;
+  if (op.op === 'incr') return `incr ${op.key} → ${result === false ? 'refused' : result}`;
   return op.op === 'del' ? `del ${op.key}` : `put ${op.key} = ${op.value}`;
 }
 

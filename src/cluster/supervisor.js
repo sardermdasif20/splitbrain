@@ -182,7 +182,8 @@ export function serve(cluster, port) {
         if (req.method === 'GET') op = { op: 'get', key };
         else if (req.method === 'DELETE') op = { op: 'del', key };
         else if (req.method === 'PUT') op = { op: 'put', key, value: await readBody(req) };
-        else return json(res, 405, { error: 'use GET, PUT or DELETE' });
+        else if (req.method === 'POST') op = { op: 'incr', key };
+        else return json(res, 405, { error: 'use GET, PUT, POST or DELETE' });
         const answer = await cluster.ask(op);
         return answer.error
           ? json(res, 503, { error: 'No majority answered in time. The write may or may not have happened.' })

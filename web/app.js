@@ -95,7 +95,7 @@ class Live {
     fetch('/act', { method: 'POST', body: JSON.stringify({ name, arg }) }).catch(() => {});
   }
   async ask({ op, key, value }) {
-    const method = { get: 'GET', put: 'PUT', del: 'DELETE' }[op];
+    const method = { get: 'GET', put: 'PUT', del: 'DELETE', incr: 'POST' }[op];
     try {
       const r = await fetch(`/kv/${encodeURIComponent(key)}`, { method, body: op === 'put' ? value : undefined });
       return r.ok ? { result: await r.json() } : { error: 'timeout' };
@@ -622,15 +622,20 @@ $('ask').addEventListener('submit', async (e) => {
   e.preventDefault();
   const op = { op: $('op').value, key: $('key').value.trim() };
   if (op.op === 'put') op.value = $('value').value;
-  const name = `${$('op').selectedOptions[0].text} ${op.key}${op.op === 'put' ? ` = ${op.value}` : ''}`;
+  const word = { del: 'delete' }[op.op] ?? op.op;
+  const name = `${word} ${op.key}${op.op === 'put' ? ` = ${op.value}` : ''}`;
   const li = el('li', { textContent: `${name}: waiting for a majority…` });
   if (!asked++) $('answers').replaceChildren();
   $('answers').prepend(li);
   while ($('answers').children.length > 5) $('answers').lastChild.remove();
   const r = await cluster.ask(op);
+  const said = {
+    get: () => r.result.value ?? 'nothing stored',
+    incr: () => (r.result.ok ? `now ${r.result.value}` : 'refused, because the value is text'),
+  }[op.op] ?? (() => 'saved on a majority');
   li.textContent = r.error
     ? `${name}: no majority answered in time`
-    : `${name}: ${op.op === 'get' ? r.result.value ?? 'nothing stored' : 'saved on a majority'}`;
+    : `${name}: ${said()}`;
 });
 
 function drawControls(view) {

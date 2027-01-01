@@ -44,6 +44,12 @@ export class KV {
         this.data.set(key, value);
         return { ok: true };
       }
+      case 'incr': {
+        const now = this.get(key) ?? 0; // a counter nobody has touched is zero
+        if (typeof now !== 'number') return { ok: false };
+        this.data.set(key, now + 1);
+        return { ok: true, value: now + 1 };
+      }
       default:
         return { ok: false, error: `unknown op ${op}` };
     }

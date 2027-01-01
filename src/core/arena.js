@@ -13,7 +13,8 @@ export const SABOTAGE = {
   double_vote: 'Nodes may vote for several candidates in one election',
 };
 
-const KEYS = ['apple', 'mango', 'peach'];
+const COUNTER = 'count'; // only ever incremented, so a write applied twice shows at once
+const KEYS = ['apple', 'mango', 'peach', COUNTER];
 
 export class Arena {
   constructor({ size = 5, clients = 6, rng, sabotage = {}, think }) {
@@ -61,6 +62,7 @@ export class Arena {
     const key = name();
     const roll = this.rng.next();
     if (readOnly || roll < 0.35) return { op: 'get', key };
+    if (base === COUNTER) return { op: 'incr', key };
     if (roll < 0.8) return { op: 'put', key, value: ++this.value };
     const expect = Math.max(1, this.value - this.rng.int(4));
     return { op: 'cas', key, expect, value: ++this.value };

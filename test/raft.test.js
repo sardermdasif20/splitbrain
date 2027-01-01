@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { runSeed } from '../scripts/fuzz.js';
+import { KV } from '../src/core/kv.js';
 import { Raft, replay } from '../src/core/raft.js';
 import { makeRng } from '../src/core/rng.js';
 import { World } from '../src/core/world.js';
@@ -26,6 +27,50 @@ test('a healthy cluster elects exactly one leader and serves reads and writes', 
   assert.deepEqual(ask(w, { op: 'cas', key: 'x', expect: 5, value: 9 }).result, { ok: true });
   assert.deepEqual(ask(w, { op: 'del', key: 'x' }).result, { ok: true });
   assert.deepEqual(ask(w, { op: 'get', key: 'x' }).result, { value: null });
+});
+
+test('incr counts from zero and leaves text alone', () => {
+  const w = quiet({ clients: 0 });
+  assert.deepEqual(ask(w, { op: 'incr', key: 'n' }).result, { ok: true, value: 1 });
+  assert.deepEqual(ask(w, { op: 'incr', key: 'n' }).result, { ok: true, value: 2 });
+  ask(w, { op: 'put', key: 'city', value: 'Tokyo' });
+  assert.deepEqual(ask(w, { op: 'incr', key: 'city' }).result, { ok: false });
+  assert.deepEqual(ask(w, { op: 'get', key: 'city' }).result, { value: 'Tokyo' });
+});
+
+test('a resent incr counts once', () => {
+  const kv = new KV();
+  const cmd = { op: 'incr', key: 'n', client: 'a', seq: 1 };
+  assert.deepEqual(kv.apply(cmd), { ok: true, value: 1 });
+  assert.deepEqual(kv.apply(cmd), { ok: true, value: 1 }, 'same answer as the first time');
+  assert.equal(kv.get('n'), 1);
+  assert.deepEqual(kv.apply({ ...cmd, seq: 2 }), { ok: true, value: 2 });
+});
+
+// After a timeout nobody can know whether the increment landed. So the count must
+// be at least every confirmed one, and at most those plus the unknown ones.
+function countOnBadNetwork(seed, sabotage) {
+  const w = new World({ seed, clients: 0, sabotage });
+  w.run(2000);
+  w.act('loss', 0.33);
+  let confirmed = 0;
+  let unknown = 0;
+  for (let i = 0; i < 25; i++) {
+    const r = ask(w, { op: 'incr', key: 'n' });
+    if (!r?.result) {
+      unknown++;
+      continue;
+    }
+    confirmed++;
+    if (r.result.value < confirmed || r.result.value > confirmed + unknown) return false;
+  }
+  return confirmed > 0;
+}
+
+test('no increment is lost or doubled on a network that drops a third of all messages', () => {
+  const seeds = Array.from({ length: 20 }, (_, i) => i + 1);
+  for (const s of seeds) assert.ok(countOnBadNetwork(s), `seed ${s}`);
+  assert.ok(seeds.some((s) => !countOnBadNetwork(s, { no_dedupe: true })), 'and the planted bug does get caught');
 });
 
 test('confirmed data survives killing every node at once', () => {

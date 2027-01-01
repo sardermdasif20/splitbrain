@@ -63,7 +63,7 @@ export const SLIDES = [
   },
   {
     title: 'Tested by 3,000 disasters', text: 'A simulator crashed machines, cut links and lost messages while an independent judge checked every answer.',
-    facts: [['1.18 million', 'operations checked'], ['17,936', 'elections'], ['0', 'broken promises']],
+    facts: [['1.18 million', 'operations checked'], ['17,938', 'elections'], ['0', 'broken promises']],
     shot: { at: null, high: 0.9, turn: -0.4, reach: 11.5 }, move: 'arc', style: 'cube',
     say: 'Each of the 3,000 runs comes from one seed, so any failure can be replayed exactly. To check the judge itself, five bugs can be planted, and it catches all of them.',
   },

@@ -17,11 +17,19 @@ function step(state, op) {
     case 'put': return [op.value, true];
     case 'del': return [null, true];
     case 'cas': return state === op.expect ? [op.value, true] : [state, false];
+    case 'incr': {
+      const n = state ?? 0;
+      return typeof n === 'number' ? [n + 1, n + 1] : [state, false];
+    }
   }
   throw new Error(`unknown op ${op.op}`);
 }
 
-export const observed = (op, result) => (op.op === 'get' ? norm(result.value) : result.ok === true);
+export function observed(op, result) {
+  if (op.op === 'get') return norm(result.value);
+  if (op.op === 'incr') return result.ok ? result.value : false; // the new count
+  return result.ok === true;
+}
 
 class KeyChecker {
   constructor() {
@@ -102,7 +110,8 @@ class KeyChecker {
     this.pending.delete(id);
     if (!survivors.length) {
       // Report once, then carry on from what was seen.
-      const state = target.op.op === 'get' ? result : target.op.value ?? null;
+      const told = target.op.op === 'get' || (target.op.op === 'incr' && result !== false);
+      const state = told ? result : target.op.value ?? null;
       this.pending.forEach((p, pid) => p.abandoned && this.pending.delete(pid));
       this.configs = [{ state, done: new Map() }];
       return [...states];

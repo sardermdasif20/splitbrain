@@ -48,6 +48,10 @@ test('five real processes survive kill -9, a split and a full blackout', { timeo
   await until('first write', () => put('hello'));
   assert.equal(await get(), 'hello');
 
+  const hit = async () => (await fetch('http://localhost:17100/kv/hits', { method: 'POST' })).json();
+  assert.deepEqual(await hit(), { ok: true, value: 1 });
+  assert.deepEqual(await hit(), { ok: true, value: 2 });
+
   const first = c.leaderId();
   c.act('killLeader');
   await until('a new leader', () => c.leaderId() && c.leaderId() !== first);

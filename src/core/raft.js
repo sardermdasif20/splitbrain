@@ -448,7 +448,7 @@ export class Raft {
       commit: this.commit, last: this.lastIndex, snapIndex: this.snap.index,
       tail: this.log.slice(from).map((e, k) => ({
         i: this.snap.index + from + k + 1, t: e.term,
-        s: e.cmd ? `${e.cmd.op} ${e.cmd.key}${e.cmd.op === 'del' ? '' : ' = ' + e.cmd.value}` : 'new leader',
+        s: e.cmd ? `${e.cmd.op} ${e.cmd.key}${'value' in e.cmd ? ` = ${e.cmd.value}` : ''}` : 'new leader',
       })),
     };
   }

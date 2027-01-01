@@ -53,6 +53,7 @@ The database also speaks HTTP:
 ```
 curl -X PUT -d Tokyo http://localhost:7100/kv/city
 curl http://localhost:7100/kv/city
+curl -X POST http://localhost:7100/kv/visits     # adds 1, answers with the new count
 ```
 
 ## What is inside
@@ -89,7 +90,7 @@ npm run fuzz -- --sabotage stale_reads # does the checker notice this bug?
 npm run bench                          # speed of the real cluster
 ```
 
-- **Correct code:** 3,000 seeds covered 1.18 million checked operations, 17,936 elections and 31 simulated hours. No broken promises.
+- **Correct code:** 3,000 seeds covered 1.18 million checked operations, 17,938 elections and 31 simulated hours. No broken promises.
 - **Broken code:** five classic distributed-systems bugs can be switched on. The test suite fails unless every one of them is caught.
 - **The checker itself** is compared with a brute-force search on 8,000 random histories.
 
