@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SplitBrain control room</title>
+<meta name="claude:search" content="An interactive distributed database running the Raft consensus algorithm, with five machines you attack live. Click machines to kill them, drag across lines to cut network links, plant bugs, and watch a checker decide whether the database ever gave a wrong answer. A live 3D multiverse where the leader is a sun, each machine is a world, and network splits tear the sky into separate realities. Also known as a chaos engineering playground, Raft visualizer or consensus simulator.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Unbounded:wght@500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section class="hero" aria-label="Cluster">
+    <div id="stage">
+      <canvas id="space" aria-hidden="true"></canvas>
+      <canvas id="net" aria-hidden="true"></canvas>
+      <div id="nodes"></div>
+    </div>
+    <header>
+      <h1>SplitBrain</h1>
+      <p>Five worlds keep one history. Click a world to kill it, slash a cable to cut it, and try to make them give a wrong answer.</p>
+      <div class="start"><button id="learn" type="button">Start the masterclass</button><button id="present" type="button">Present</button></div>
+      <div id="now"><strong id="state"></strong><span id="substate"></span><span id="realities"></span></div>
+    </header>
+    <div class="views" id="views">
+      <fieldset class="seg"><legend>Drag to</legend>
+        <label><input type="radio" name="tool" value="cut" checked><span>Cut</span></label>
+        <label><input type="radio" name="tool" value="turn"><span>Turn</span></label>
+      </fieldset>
+      <fieldset class="seg"><legend>Camera</legend>
+        <label><input type="radio" name="camera" value="orbit" checked><span>Orbit</span></label>
+        <label><input type="radio" name="camera" value="top"><span>Above</span></label>
+        <label><input type="radio" name="camera" value="ride"><span>Fly through</span></label>
+      </fieldset>
+    </div>
+
+    <div id="deck" role="region" aria-label="Presentation" hidden></div>
+
+    <aside id="class" aria-label="Masterclass" hidden></aside>
+
+    <div class="controls">
+      <fieldset id="modes" class="seg" hidden>
+        <legend>Running on</legend>
+        <label><input type="radio" name="mode" id="mode-live" value="live"><span>Real processes</span></label>
+        <label><input type="radio" name="mode" id="mode-sim" value="sim"><span>Simulator</span></label>
+      </fieldset>
+      <h2>Attack</h2>
+      <div class="grid2">
+        <button data-act="killLeader">Kill the leader</button>
+        <button data-act="isolateLeader">Isolate the leader</button>
+        <button data-act="splitBrain">Split the network</button>
+        <button data-act="shatter">Cut every link</button>
+        <button data-act="killAll">Kill everything</button>
+        <button id="monkey" aria-pressed="false">Chaos monkey</button>
+      </div>
+      <button id="heal" class="primary" data-act="heal">Repair everything</button>
+      <div class="sliders">
+        <label id="speed-row" for="speed">Speed <output id="speed-out"></output>
+          <input type="range" id="speed" min="0" max="100" value="45"></label>
+        <label for="delay">Network delay <output id="delay-out"></output>
+          <input type="range" id="delay" min="5" max="250" value="40"></label>
+        <label for="loss">Packets lost <output id="loss-out"></output>
+          <input type="range" id="loss" min="0" max="60" value="0"></label>
+      </div>
+      <button id="pause" aria-pressed="false">Pause</button>
+      <label class="bug" for="bug">Plant a bug in the database
+        <select id="bug"></select></label>
+    </div>
+    <div id="verdict" aria-live="polite">
+      <div><strong id="lies">0</strong><span id="lies-label">broken promises</span></div>
+      <div class="story"><p id="story"></p><div id="proof"></div></div>
+      <dl>
+        <div><dt>Answers checked</dt><dd id="checked">0</dd></div>
+        <div><dt>Typical wait</dt><dd id="p50">–</dd></div>
+        <div><dt>Slowest 1%</dt><dd id="p99">–</dd></div>
+      </dl>
+    </div>
+    <p class="key">
+      <span><i class="k write"></i>write</span><span><i class="k beat"></i>heartbeat</span>
+      <span><i class="k ack"></i>reply</span><span><i class="k vote"></i>vote</span>
+      <span><i class="k solid"></i>committed entry</span><span><i class="k open"></i>not committed yet</span>
+      <span id="pace"></span>
+    </p>
+  </section>
+
+  <section class="band" id="time-band">
+    <h2>Who was in charge during the last minute</h2>
+    <div id="chart"><canvas id="lanes" role="img" aria-label="Role of each machine over the last 60 seconds, with answered requests per second below"></canvas><div id="tip" hidden></div></div>
+  </section>
+
+  <section class="band">
+    <h2>What each machine has written down</h2>
+    <p class="note">Filled entries are committed: a majority holds them and they can never change. Outlined entries can still be thrown away.</p>
+    <div class="scroll"><table id="logs"></table></div>
+  </section>
+
+  <section class="band three">
+    <div>
+      <h2>Missions</h2>
+      <ol id="missions"></ol>
+    </div>
+    <div>
+      <h2>Talk to the database</h2>
+      <form id="ask">
+        <div class="row">
+          <label for="op">Command<select id="op"><option value="put">put</option><option value="get">get</option><option value="del">delete</option></select></label>
+          <label for="key">Key<input id="key" value="city" maxlength="24" required autocomplete="off"></label>
+          <label for="value" id="value-row">Value<input id="value" value="Tokyo" maxlength="40" autocomplete="off"></label>
+        </div>
+        <button class="primary">Send</button>
+      </form>
+      <ul id="answers" aria-live="polite"><li>Store something, kill every machine, bring them back, then get it again.</li></ul>
+    </div>
+    <div>
+      <h2>Event log</h2>
+      <ul id="feed"></ul>
+    </div>
+  </section>
+
+  <section class="band">
+    <h2>How to read the sky</h2>
+    <div class="three">
+      <p><strong>The sun is the leader.</strong> It gives the other worlds their light. Kill it and they go dark until they elect another.</p>
+      <p><strong>A torn sky is a split network.</strong> Worlds that cannot reach each other drift apart into realities with their own colour. Only one with a majority can still write history.</p>
+      <p><strong>The black hole is committed history.</strong> Once a majority has an entry on disk it falls in, and it can never come back out.</p>
+    </div>
+  </section>
+
+  <section class="band how">
+    <h2>Why it is so hard to fool</h2>
+    <div class="three">
+      <p><strong>Majorities overlap.</strong> A write counts once three of five machines have it on disk. Any later leader also needs three votes, so at least one voter always knows about that write.</p>
+      <p><strong>Leaders doubt themselves.</strong> Before answering a read, the leader checks that a majority still follows it. If it cannot reach them, it steps down instead of serving old data.</p>
+      <p><strong>The judge is independent.</strong> The checker sees only what clients saw. It searches for any single order of events that explains every answer, and raises the alarm when there is none.</p>
+    </div>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

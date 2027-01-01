@@ -1,0 +1,15 @@
+{
+  "name": "splitbrain",
+  "version": "1.0.0",
+  "description": "A Raft-replicated key-value database built from scratch, with a live control room for trying to destroy it",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22.2" },
+  "scripts": {
+    "start": "node src/cluster/supervisor.js",
+    "test": "node --test test/*.test.js",
+    "fuzz": "node scripts/fuzz.js",
+    "bench": "node scripts/bench.js",
+    "build": "node scripts/build.js"
+  }
+}
